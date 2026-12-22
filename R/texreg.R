@@ -1467,8 +1467,8 @@ matrixreg <- function(l,
   for (i in 1:length(mod.names)) {
     if (!is.null(custom.model.names) && !is.na(custom.model.names[i]) && custom.model.names[i] != "") {
       mod.names[i] <- custom.model.names[i]
-    } else if (!is.null(names(l)) && !is.na(names(l)[i]) && names(l)[i] != "" && "list" %in% class(l)) {
-      mod.names[i] <- names(l)[i]
+    } else if (!is.null(names(models)) && !is.na(names(models)[i]) && names(models)[i] != "") {
+      mod.names[i] <- names(models)[i]
     } else if (!is.null(models[[i]]@model.name) &&
                !is.na(models[[i]]@model.name) &&
                !length(models[[i]]@model.name) == 0 &&
@@ -4141,13 +4141,33 @@ get.data <- function(l, ...) {
 
   # create list of texreg objects
   models <- NULL
+  model_names <- character()
+  l_names <- if ("list" %in% class(l)) names(l) else NULL
   for (i in 1:length(l)) {
+    l_name <- if (!is.null(l_names) && !is.na(l_names[i]) && l_names[i] != "") {
+      l_names[i]
+    } else {
+      ""
+    }
     model <- extract(l[[i]], ...)
     if ("list" %in% class(model)) { # must be a nested list of models (e.g., systemfit)
       models <- append(models, model)
+      for (j in seq_along(model)) {
+        sub_name <- model[[j]]@model.name
+        has_sub_name <- !is.null(sub_name) && length(sub_name) > 0 && !is.na(sub_name) && sub_name != ""
+        if (l_name != "" && has_sub_name) {
+          model_names <- c(model_names, paste0(l_name, ": ", sub_name))
+        } else {
+          model_names <- c(model_names, l_name)
+        }
+      }
     } else { # normal case; one model
       models <- append(models, list(model))
+      model_names <- c(model_names, l_name)
     }
+  }
+  if (any(nzchar(model_names))) {
+    names(models) <- model_names
   }
   return(models)
 }
