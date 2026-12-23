@@ -455,3 +455,39 @@ test_that("Single coef and no inference in custom extract method works", {
   expect_no_error(screenreg(my_obj))
   expect_no_error(screenreg(my_obj2))
 })
+
+test_that("named lists work with beside = TRUE multi-part extract methods", {
+  # Regression test for https://github.com/leifeld-lab/texreg/issues/211
+  setOldClass("dummy_multipart")
+  on.exit(removeMethod("extract", "dummy_multipart"), add = TRUE)
+  setMethod("extract", signature = "dummy_multipart", definition = function(model, beside = FALSE, ...) {
+    tr1 <- createTexreg(coef.names = "x", coef = 1.0, se = 0.1, pvalues = 0.01, model.name = "Count model")
+    tr2 <- createTexreg(coef.names = "x", coef = 2.0, se = 0.2, pvalues = 0.02, model.name = "Zero model")
+    if (isTRUE(beside)) list(tr1, tr2) else tr1
+  })
+  m <- structure(list(), class = "dummy_multipart")
+  tr_single <- createTexreg(coef.names = "x", coef = 0.5, se = 0.1, pvalues = 0.01)
+
+  # Named list preserves both list names and sub-model names
+  mr_named <- matrixreg(list(m1 = m, m2 = m), beside = TRUE)
+  expect_equal(mr_named[1, -1], c("m1: Count model", "m1: Zero model", "m2: Count model", "m2: Zero model"))
+
+  # Mixed single-column and multi-part named list
+  mr_mixed <- matrixreg(list(ols = tr_single, m2 = m), beside = TRUE)
+  expect_equal(mr_mixed[1, -1], c("ols", "m2: Count model", "m2: Zero model"))
+
+  # Partially named list falls back to sub-model names for unnamed entries
+  mr_partial <- matrixreg(list(m1 = m, m), beside = TRUE)
+  expect_equal(mr_partial[1, -1], c("m1: Count model", "m1: Zero model", "Count model", "Zero model"))
+
+  # Unnamed list and single model retain sub-model names
+  mr_unnamed <- matrixreg(list(m, m), beside = TRUE)
+  expect_equal(mr_unnamed[1, -1], c("Count model", "Zero model", "Count model", "Zero model"))
+  mr_single <- matrixreg(m, beside = TRUE)
+  expect_equal(mr_single[1, -1], c("Count model", "Zero model"))
+
+  # custom.model.names overrides combined names, with NA/"" falling back to them
+  mr_custom <- matrixreg(list(m1 = m, m2 = m), beside = TRUE,
+                         custom.model.names = c("A", NA, "", "D"))
+  expect_equal(mr_custom[1, -1], c("A", "m1: Zero model", "m2: Count model", "D"))
+})
