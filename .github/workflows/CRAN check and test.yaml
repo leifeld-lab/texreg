@@ -89,5 +89,16 @@ jobs:
         shell: Rscript {0}
 
       - name: Test coverage
-        run: withr::with_envvar(c("NOT_CRAN" = "true"), covr::codecov(quiet = FALSE))
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          withr::with_envvar(c("NOT_CRAN" = "true"), {
+            coverage <- covr::package_coverage(quiet = FALSE)
+            if (nzchar(Sys.getenv("CODECOV_TOKEN"))) {
+              covr::codecov(coverage = coverage, quiet = FALSE)
+            } else {
+              print(coverage)
+              message("Codecov upload skipped: CODECOV_TOKEN is not set.")
+            }
+          })
         shell: Rscript {0}
