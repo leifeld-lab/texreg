@@ -45,4 +45,4 @@ Guidelines for pull requests:
 [![downloads](https://cranlogs.r-pkg.org/badges/texreg)](http://cranlogs.r-pkg.org/badges/texreg)
 [![total downloads](https://cranlogs.r-pkg.org/badges/grand-total/texreg)](http://cranlogs.r-pkg.org/badges/grand-total/texreg)
 [![Research software impact](http://depsy.org/api/package/cran/texreg/badge.svg)](http://depsy.org/package/r/texreg)
-[![Coverage status](https://codecov.io/gh/leifeld/texreg/branch/master/graph/badge.svg)](https://codecov.io/github/leifeld/texreg?branch=master)
+[![codecov](https://codecov.io/gh/leifeld-lab/texreg/graph/badge.svg?token=HOl7xtlyLE)](https://codecov.io/gh/leifeld-lab/texreg)
