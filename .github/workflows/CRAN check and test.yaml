@@ -89,5 +89,6 @@ jobs:
         shell: Rscript {0}
 
       - name: Test coverage
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
         run: withr::with_envvar(c("NOT_CRAN" = "true"), covr::codecov(quiet = FALSE))
         shell: Rscript {0}
