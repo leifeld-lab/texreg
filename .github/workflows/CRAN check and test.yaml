@@ -89,16 +89,6 @@ jobs:
         shell: Rscript {0}
 
       - name: Test coverage
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-        run: |
-          withr::with_envvar(c("NOT_CRAN" = "true"), {
-            coverage <- covr::package_coverage(quiet = FALSE)
-            if (nzchar(Sys.getenv("CODECOV_TOKEN"))) {
-              covr::codecov(coverage = coverage, quiet = FALSE)
-            } else {
-              print(coverage)
-              message("Codecov upload skipped: CODECOV_TOKEN is not set.")
-            }
-          })
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        run: withr::with_envvar(c("NOT_CRAN" = "true"), covr::codecov(quiet = FALSE))
         shell: Rscript {0}
